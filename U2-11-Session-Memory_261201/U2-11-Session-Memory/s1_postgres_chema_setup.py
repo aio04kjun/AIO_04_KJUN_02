@@ -1,0 +1,2 @@
+# docker run -d  --name campus-postgres-memory  -e POSTGRES_USER=postgres  -e POSTGRES_PASSWORD=postgres  -e POSTGRES_DB=ai_memory_db  -p 5432:5432   postgres:16
+# pip install -U python-dotenv pydantic "psycopg[binary,pool]" langchain langchain-core langchain-openai langchain-postgres langgraph langgraph-checkpoint-postgres langsmith
