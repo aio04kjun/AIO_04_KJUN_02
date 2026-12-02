@@ -1,0 +1,11 @@
+python-dotenv 
+datasets 
+pydantic 
+psycopg[binary,pool]
+pgvector 
+langchain 
+langchain-core 
+langchain-openai 
+langchain-postgres 
+langchain-text-splitters 
+langsmith  
