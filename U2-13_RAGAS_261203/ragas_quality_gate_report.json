@@ -1,0 +1,26 @@
+[
+  {
+    "question": "바그너는 괴테의 파우스트를 읽고 무엇을 쓰고자 했는가?",
+    "response": "바그너는 괴테의 파우스트를 읽고 이를 소재로 해서 하나의 교향곡을 쓰고자 했습니다[출처 1].",
+    "faithfulness_ko": 1.0,
+    "citation_compliance": "pass",
+    "conciseness_score": 1.0,
+    "gate_passed": true
+  },
+  {
+    "question": "바그너의 작품을 시인의 피로 쓰여졌다고 극찬한 것은 누구인가?",
+    "response": "바그너의 작품을 “하나하나의 음표가 시인의 피로 쓰여졌다”고 극찬한 것은 한스 폰 뷜로입니다 [출처 1].",
+    "faithfulness_ko": 0.0,
+    "citation_compliance": "pass",
+    "conciseness_score": 1.0,
+    "gate_passed": false
+  },
+  {
+    "question": "서주에는 무엇이 암시되어 있는가?",
+    "response": "서주에는 주요 주제와 동기의 대부분이 암시되어 있으며, 저음 주제가 고뇌와 갈망 동기, 청춘의 사랑 동기를 암시하고 있습니다. 제1바이올린으로 이러한 주제가 더욱 명확하게 나타납니다. 또한, 이어받는 동기도 중요한 역할을 하고 있습니다[출처 1].",
+    "faithfulness_ko": 1.0,
+    "citation_compliance": "pass",
+    "conciseness_score": 1.0,
+    "gate_passed": true
+  }
+]

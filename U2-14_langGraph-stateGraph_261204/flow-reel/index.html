@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>질문이 답변이 되기까지 · LangGraph</title>
+  <style>
+    @font-face { font-family: "Course Sans"; src: url("assets/fonts/course-sans.woff2") format("woff2"); font-weight: 400 900; }
+    @font-face { font-family: "Course Mono"; src: url("assets/fonts/course-mono.woff2") format("woff2"); font-weight: 400 700; }
+    :root {
+      color-scheme: dark;
+      font-family: "Course Sans", sans-serif;
+      --background: #0c1320;
+      --paper: #f3f5f0;
+      --muted: #a6b6c9;
+      --mint: #95f5c5;
+      --violet: #d4b9ff;
+      --line: #354760;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); }
+    #flow-reel { position: relative; width: 1080px; height: 1920px; overflow: hidden; color: var(--paper); }
+    .surface { position: absolute; inset: 0; background: radial-gradient(ellipse at 94% 4%, #203e3e 0%, transparent 41%), var(--background); }
+    .grid { position: absolute; inset: 0; opacity: .28; background-image: linear-gradient(#385669 1px, transparent 1px), linear-gradient(90deg,#385669 1px,transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(black,transparent 77%); }
+    .inner { position: absolute; inset: 122px 90px 146px 72px; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #385262; padding-bottom: 22px; }
+    .eyebrow, .mono, .node-code { font-family: "Course Mono", "Course Sans", monospace; }
+    .eyebrow { font-size: 28px; font-weight: 700; letter-spacing: .025em; color: var(--mint); }
+    .masthead span:last-child { font-size: 28px; color: #b8c8d6; }
+    .headline-box { height: 205px; position: relative; padding-top: 30px; }
+    .headline { position: absolute; inset: 30px 0 auto; margin: 0; font-size: 75px; line-height: 1.13; letter-spacing: -.085em; font-weight: 800; }
+    .headline strong { color: var(--mint); font-weight: inherit; }
+    .headline.alt strong { color: var(--violet); }
+    .input { height: 116px; display: grid; grid-template-columns: 124px 1fr; align-items: center; padding: 0 30px; border-radius: 22px; border: 2px solid #3b5866; background: #142632; }
+    .input .mono { color: var(--mint); font-size: 28px; font-weight: 700; }
+    .input-text { position: relative; height: 51px; font-size: 38px; font-weight: 700; }
+    .input-text > span { position: absolute; inset: 0; }
+    .input-alt { color: var(--violet); }
+    .diagram { margin-top: 28px; height: 760px; position: relative; background: #0d1828; border: 2px solid #314259; border-radius: 30px; overflow: hidden; }
+    .graph-label { position: absolute; top: 27px; left: 34px; color: #b9c8d8; font-size: 28px; font-weight: 700; letter-spacing: .05em; }
+    .diagram svg { display: block; position: absolute; left: 0; top: 63px; width: 100%; height: 670px; }
+    .track { stroke: #3c4f68; stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .track.secondary { stroke-dasharray: 13 15; }
+    .active-track { stroke: var(--mint); stroke-width: 6; fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+    .active-track.alternate { stroke: var(--violet); }
+    .edge-label { fill: #adbed0; font-size: 28px; font-weight: 700; }
+    .node-shell { fill: #17283a; stroke: #46617e; stroke-width: 2; }
+    .node-active { fill: #254e49; stroke: var(--mint); stroke-width: 3; }
+    .node-active.alternate { fill: #463765; stroke: var(--violet); }
+    .node-title { fill: #f3f5f0; font-size: 32px; font-weight: 700; }
+    .node-code { fill: #b6c8da; font-size: 28px; }
+    .sentinel { fill: #b6c8da; font-size: 28px; font-family: "Course Mono", monospace; font-weight: 700; }
+    .status { position: relative; margin-top: 26px; height: 270px; overflow: hidden; background: #141f30; border: 2px solid #34485f; border-radius: 26px; padding: 26px 30px; }
+    .status-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 21px; border-bottom: 2px solid #33475c; }
+    .status-title { font-size: 28px; letter-spacing: -.035em; font-weight: 700; color: var(--paper); }
+    .status-title span { color: var(--mint); margin-left: 9px; font-size: 28px; }
+    .rounds { display: flex; gap: 11px; align-items: center; font-size: 28px; color: #c0cbd8; }
+    .round-number { width: 46px; height: 40px; position: relative; border-radius: 10px; background: #254e49; color: var(--mint); font: 700 28px/40px "Course Mono", monospace; text-align: center; }
+    .round-number span { position: absolute; inset: 0; }
+    .status-layer { position: absolute; left: 30px; right: 30px; top: 110px; }
+    .chips { display: flex; gap: 10px; align-items: center; }
+    .chip { padding: 8px 12px; border-radius: 9px; background: #25354b; color: #d6e0ee; font-size: 28px; line-height: 1.1; white-space: nowrap; }
+    .chip.latest { background: #254e49; color: var(--mint); }
+    .chip.alternate { background: #463765; color: var(--violet); }
+    .status-copy { align-content: center; min-height: 58px; margin: 18px 0 0; font-size: 34px; line-height: 1.35; letter-spacing: -.055em; font-weight: 700; }
+    .course { margin-top: 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .lesson { min-height: 80px; border-top: 3px solid #41536d; padding-top: 13px; color: #cad6e4; }
+    .lesson b { display: block; font-size: 28px; color: var(--mint); margin-bottom: 7px; }
+    .lesson span { font-size: 28px; letter-spacing: -.03em; }
+    .progress { margin-top: 22px; height: 5px; border-radius: 5px; background: #30445a; overflow: hidden; }
+    .progress-fill { height: 100%; width: 100%; background: var(--mint); transform-origin: left center; }
+    .hide { opacity: 0; }
+  </style>
+</head>
+<body>
+<main id="flow-reel" data-composition-id="flow-reel" data-start="0" data-duration="32" data-width="1080" data-height="1920" data-fps="30">
+  <div class="surface" aria-hidden="true"></div>
+  <div class="grid" aria-hidden="true"></div>
+  <div class="inner">
+    <header class="masthead"><span class="eyebrow">LangGraph / StateGraph</span><span>교안 1–8차시</span></header>
+    <div class="headline-box">
+      <h1 class="headline" data-step="intro">질문 한 줄이<br><strong>답변이 되기까지</strong></h1>
+      <h1 class="headline hide" data-step="input">질문을 <strong>상태</strong>에<br>담고 출발</h1>
+      <h1 class="headline hide" data-step="model">OpenAI 모델이<br><strong>도구를 선택</strong></h1>
+      <h1 class="headline hide" data-step="tool">도구가 <strong>과제 정보</strong>를<br>가져온다</h1>
+      <h1 class="headline hide" data-step="limit">조회 상한에 도달하면<br><strong>최종 답변으로</strong></h1>
+      <h1 class="headline hide" data-step="answer">조회한 근거로<br><strong>답변 완성</strong></h1>
+      <h1 class="headline alt hide" data-step="blank">질문이 비면<br><strong>경로가 달라진다</strong></h1>
+    </div>
+    <div class="input">
+      <span class="mono">INPUT</span>
+      <div class="input-text">
+        <span id="regular-input">LangGraph 과제는 어디에 내요?</span>
+        <span id="blank-input" class="input-alt hide">공백만 입력</span>
+      </div>
+    </div>
+    <div class="diagram" aria-label="LangGraph 수업 안내 에이전트의 노드와 실행 경로">
+      <div class="graph-label">실행 경로</div>
+      <svg viewBox="0 0 914 670" role="img" aria-label="시작, 입력 확인, 모델, 도구, 최종 답변, 종료. 공백은 질문 요청으로 분기합니다.">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#57718f"/></marker>
+          <marker id="arrow-mint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#95f5c5"/></marker>
+          <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d4b9ff"/></marker>
+        </defs>
+        <g marker-end="url(#arrow)">
+          <path class="track" d="M330 57V97"/><path class="track" d="M330 173V233"/>
+          <path class="track" d="M330 309V369"/><path class="track" d="M330 445V505"/>
+          <path class="track" d="M330 581V621"/>
+          <path class="track secondary" d="M516 400H576V266H529"/>
+          <path class="track secondary" d="M143 269H75V642H247"/>
+          <path class="track secondary" d="M516 134H625"/>
+          <path class="track secondary" d="M755 173V642H412"/>
+        </g>
+        <g marker-end="url(#arrow-mint)">
+          <path id="edge-intake" class="active-track" d="M330 57V97"/>
+          <path id="edge-to-model" class="active-track" d="M330 173V233"/>
+          <path id="edge-to-tool" class="active-track" d="M330 309V369"/>
+          <path id="edge-to-final" class="active-track" d="M330 445V505"/>
+          <path id="edge-to-end" class="active-track" d="M330 581V621"/>
+        </g>
+        <g marker-end="url(#arrow-violet)">
+          <path id="edge-blank-intake" class="active-track alternate" d="M330 57V97"/>
+          <path id="edge-to-ask" class="active-track alternate" d="M516 134H625"/>
+          <path id="edge-blank-end" class="active-track alternate" d="M755 173V642H412"/>
+        </g>
+        <text class="edge-label" x="550" y="116">공백</text>
+        <text class="edge-label" x="594" y="350">상한 미만</text>
+        <text class="edge-label" x="356" y="481">상한 도달</text>
+        <text class="edge-label" x="39" y="344" transform="rotate(90 39 344)">도구 요청 없음</text>
+        <g text-anchor="middle">
+          <text class="sentinel" x="330" y="45">START</text>
+          <g transform="translate(143 99)">
+            <rect class="node-shell" width="374" height="74" rx="21"/>
+            <rect id="node-input" class="node-active hide" width="374" height="74" rx="21"/>
+            <rect id="node-blank-input" class="node-active alternate hide" width="374" height="74" rx="21"/>
+            <text class="node-title" x="187" y="33">입력 확인</text><text class="node-code" x="187" y="62">initialize</text>
+          </g>
+          <g transform="translate(143 235)">
+            <rect class="node-shell" width="374" height="74" rx="21"/>
+            <rect id="node-model" class="node-active hide" width="374" height="74" rx="21"/>
+            <text class="node-title" x="187" y="33">OpenAI 모델</text><text class="node-code" x="187" y="62">model</text>
+          </g>
+          <g transform="translate(143 371)">
+            <rect class="node-shell" width="374" height="74" rx="21"/>
+            <rect id="node-tool" class="node-active hide" width="374" height="74" rx="21"/>
+            <text class="node-title" x="187" y="33">과제 조회</text><text class="node-code" x="187" y="62">tools · ToolNode</text>
+          </g>
+          <g transform="translate(143 507)">
+            <rect class="node-shell" width="374" height="74" rx="21"/>
+            <rect id="node-final" class="node-active hide" width="374" height="74" rx="21"/>
+            <text class="node-title" x="187" y="33">최종 답변</text><text class="node-code" x="187" y="62">finalize</text>
+          </g>
+          <g transform="translate(627 99)">
+            <rect class="node-shell" width="256" height="74" rx="21"/>
+            <rect id="node-ask" class="node-active alternate hide" width="256" height="74" rx="21"/>
+            <text class="node-title" x="128" y="33">질문 요청</text><text class="node-code" x="128" y="62">ask_question</text>
+          </g>
+          <text class="sentinel" x="330" y="651">END</text>
+        </g>
+        <circle id="packet" r="12" fill="#95f5c5" stroke="#0d1828" stroke-width="4" opacity="0"/>
+      </svg>
+    </div>
+    <div class="status">
+      <div class="status-head"><span class="status-title">공유 상태 <span class="mono">State</span></span><span class="rounds"><span class="mono">tool_rounds</span><span class="round-number"><span id="round-zero">0</span><span id="round-one" class="hide">1</span></span></span></div>
+      <div class="status-layer" data-state="intro">
+        <div class="chips"><span class="chip mono latest">messages</span></div><p class="status-copy">노드는 일하고, 엣지는 다음 경로를 정해요.</p>
+      </div>
+      <div class="status-layer hide" data-state="input">
+        <div class="chips"><span class="chip mono latest">HumanMessage</span></div><p class="status-copy">사용자 질문을 messages에 저장해요.</p>
+      </div>
+      <div class="status-layer hide" data-state="model">
+        <div class="chips"><span class="chip mono">HumanMessage</span><span class="chip mono latest">AIMessage · tool_calls</span></div><p class="status-copy mono">lookup_assignment()</p>
+      </div>
+      <div class="status-layer hide" data-state="tool">
+        <div class="chips"><span class="chip mono">HumanMessage</span><span class="chip mono">AIMessage</span><span class="chip mono latest">ToolMessage</span></div><p class="status-copy">금요일 18:00까지 · 수업 게시판 과제함</p>
+      </div>
+      <div class="status-layer hide" data-state="limit">
+        <div class="chips"><span class="chip mono">HumanMessage</span><span class="chip mono">AIMessage</span><span class="chip mono latest">ToolMessage</span></div><p class="status-copy">8차시 설정은 도구 최대 1라운드</p>
+      </div>
+      <div class="status-layer hide" data-state="answer">
+        <div class="chips"><span class="chip mono">HumanMessage</span><span class="chip mono">AIMessage</span><span class="chip mono">ToolMessage</span><span class="chip mono latest">AIMessage</span></div><p class="status-copy">“금요일 18:00까지 과제함에 제출하세요.”</p>
+      </div>
+      <div class="status-layer hide" data-state="blank">
+        <div class="chips"><span class="chip mono alternate">HumanMessage</span></div><p class="status-copy">질문 요청으로 이동</p>
+      </div>
+      <div class="status-layer hide" data-state="ask">
+        <div class="chips"><span class="chip mono">HumanMessage</span><span class="chip mono alternate">AIMessage</span></div><p class="status-copy">“무엇이 궁금한지 질문을 입력해 주세요.”</p>
+      </div>
+    </div>
+    <footer class="course" aria-label="교안에서 이어지는 학습 내용">
+      <div class="lesson"><b>1–3차시</b><span>노드 · 엣지 · 상태</span></div>
+      <div class="lesson"><b>4–5차시</b><span>조건 분기 · 메시지</span></div>
+      <div class="lesson"><b>6–8차시</b><span>도구 · 추적 · 검증</span></div>
+    </footer>
+    <div class="progress" aria-hidden="true"><div class="progress-fill"></div></div>
+  </div>
+  <audio id="reel-sound" class="clip" src="assets/flow-cues.wav" data-start="0" data-duration="32" data-track-index="1" preload="auto"></audio>
+</main>
+<script src="assets/gsap.min.js"></script>
+<script>
+  const duration = 32;
+  const timeline = gsap.timeline({ paused: true });
+  const story = [
+    { name: "intro", time: 0 },
+    { name: "input", time: 3.2 },
+    { name: "model", time: 7.2 },
+    { name: "tool", time: 11.7 },
+    { name: "limit", time: 16.5 },
+    { name: "answer", time: 20.3 },
+    { name: "blank", time: 25.8 },
+  ];
+
+  for (let index = 1; index < story.length; index += 1) {
+    const previous = story[index - 1];
+    const current = story[index];
+    switchLayer(`[data-step="${previous.name}"]`, `[data-step="${current.name}"]`, current.time);
+    switchLayer(`[data-state="${previous.name}"]`, `[data-state="${current.name}"]`, current.time + 0.34);
+  }
+
+  function switchLayer(outgoing, incoming, time) {
+    timeline.to(outgoing, { opacity: 0, y: -15, duration: 0.2, ease: "power1.in" }, time);
+    timeline.fromTo(incoming, { opacity: 0, y: 17 }, { opacity: 1, y: 0, duration: 0.38, ease: "power2.out", immediateRender: false }, time + 0.15);
+  }
+
+  function movePacket(edge, points, start, seconds, violet = false) {
+    const packet = "#packet";
+    const legs = points.slice(1).map(([x, y], i) => Math.hypot(x - points[i][0], y - points[i][1]));
+    const length = legs.reduce((sum, leg) => sum + leg, 0);
+    let time = start;
+    timeline.set(packet, { x: points[0][0], y: points[0][1], opacity: 1, fill: violet ? "#d4b9ff" : "#95f5c5" }, time);
+    for (const [index, [x, y]] of points.slice(1).entries()) {
+      const legDuration = seconds * legs[index] / length;
+      timeline.to(packet, { x, y, duration: legDuration, ease: "none" }, time);
+      time += legDuration;
+    }
+    timeline.to(edge, { opacity: 1, duration: seconds * 0.55, ease: "power1.out" }, start);
+    timeline.to(packet, { opacity: 0, duration: 0.18 }, time);
+  }
+
+  function activateNode(next, start) {
+    timeline.to(".node-active", { opacity: 0, duration: 0.2 }, start);
+    timeline.to(next, { opacity: 1, duration: 0.22 }, start + 0.19);
+  }
+
+  movePacket("#edge-intake", [[330, 60], [330, 104]], 3.27, 0.72);
+  activateNode("#node-input", 3.75);
+  movePacket("#edge-to-model", [[330, 175], [330, 238]], 7.23, 0.74);
+  activateNode("#node-model", 7.75);
+  timeline.to("#round-zero", { opacity: 0, duration: 0.18 }, 7.55);
+  timeline.to("#round-one", { opacity: 1, duration: 0.24 }, 7.72);
+  movePacket("#edge-to-tool", [[330, 311], [330, 375]], 11.76, 0.74);
+  activateNode("#node-tool", 12.29);
+  movePacket("#edge-to-final", [[330, 447], [330, 510]], 16.57, 0.76);
+  activateNode("#node-final", 17.12);
+  movePacket("#edge-to-end", [[330, 583], [330, 631]], 21.10, 0.77);
+
+  timeline.to("#regular-input, #round-one", { opacity: 0, duration: 0.22 }, 25.8);
+  timeline.to("#blank-input, #round-zero", { opacity: 1, duration: 0.31 }, 26.02);
+  timeline.to(".active-track:not(.alternate), .node-active", { opacity: 0, duration: 0.32 }, 25.8);
+  movePacket("#edge-blank-intake", [[330, 60], [330, 104]], 26.14, 0.56, true);
+  activateNode("#node-blank-input", 26.52);
+  movePacket("#edge-to-ask", [[518, 134], [628, 134]], 27.05, 0.76, true);
+  activateNode("#node-ask", 27.56);
+  switchLayer('[data-state="blank"]', '[data-state="ask"]', 27.80);
+  movePacket("#edge-blank-end", [[755, 174], [755, 642], [412, 642]], 28.03, 1.78, true);
+  timeline.fromTo(".progress-fill", { scaleX: 0 }, { scaleX: 1, duration, ease: "none" }, 0);
+  window.__timelines = { "flow-reel": timeline };
+
+  if (location.protocol === "file:") {
+    const fit = () => gsap.set("#flow-reel", { scale: Math.min(window.innerWidth / 1080, window.innerHeight / 1920), transformOrigin: "top center" });
+    document.body.style.overflow = "hidden";
+    Object.assign(document.getElementById("flow-reel").style, { position: "absolute", left: "50%", marginLeft: "-540px" });
+    fit();
+    window.addEventListener("resize", fit);
+    timeline.play();
+    document.addEventListener("click", () => timeline.restart());
+  }
+</script>
+</body>
+</html>

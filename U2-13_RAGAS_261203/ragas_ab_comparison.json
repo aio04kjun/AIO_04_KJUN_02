@@ -1,0 +1,146 @@
+{
+  "evaluated_at_utc": "2026-12-03T03:19:04.849828+00:00",
+  "sample_count": 5,
+  "vector_only": {
+    "mode": "vector",
+    "sample_count": 5,
+    "faithfulness": 0.75,
+    "answer_relevancy": 0.2071,
+    "context_precision": 0.9667,
+    "context_recall": 1.0
+  },
+  "hybrid_rrf": {
+    "mode": "hybrid",
+    "sample_count": 5,
+    "faithfulness": 0.8,
+    "answer_relevancy": 0.2232,
+    "context_precision": 0.9667,
+    "context_recall": 1.0
+  },
+  "details": {
+    "vector": [
+      {
+        "title": "파우스트_서곡",
+        "user_input": "바그너는 괴테의 파우스트를 읽고 무엇을 쓰고자 했는가?",
+        "reference": "교향곡",
+        "response": "바그너는 괴테의 파우스트를 읽고 이를 소재로 해서 하나의 교향곡을 쓰고자 했습니다[출처 1].",
+        "scores": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.3123,
+          "context_precision": 1.0,
+          "context_recall": 1.0
+        }
+      },
+      {
+        "title": "파우스트_서곡",
+        "user_input": "바그너의 작품을 시인의 피로 쓰여졌다고 극찬한 것은 누구인가?",
+        "reference": "한스 폰 뷜로",
+        "response": "바그너의 작품을 “하나하나의 음표가 시인의 피로 쓰여졌다”고 극찬한 사람은 한스 폰 뷜로입니다 [출처 1].",
+        "scores": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.2769,
+          "context_precision": 0.8333,
+          "context_recall": 1.0
+        }
+      },
+      {
+        "title": "파우스트_서곡",
+        "user_input": "서주에는 무엇이 암시되어 있는가?",
+        "reference": "주제, 동기",
+        "response": "서주에는 주요 주제와 동기의 대부분이 암시되어 있으며, 저음 주제가 고뇌와 갈망 동기, 청춘의 사랑 동기를 암시하고 있습니다. 이 주제는 제1바이올린으로 더욱 명확하게 나타납니다[출처 1].",
+        "scores": {
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0654,
+          "context_precision": 1.0,
+          "context_recall": 1.0
+        }
+      },
+      {
+        "title": "커닐링구스",
+        "user_input": "모든 구강기관으로 여성의 성기를 애무하는 것을 뭐라고 하는가?",
+        "reference": "커닐링구스",
+        "response": "모든 구강기관으로 여성의 성기를 애무하는 것을 커닐링구스라고 합니다. [출처 1]",
+        "scores": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.1158,
+          "context_precision": 1.0,
+          "context_recall": 1.0
+        }
+      },
+      {
+        "title": "커닐링구스",
+        "user_input": "오르가슴은 클리토리스에 직접적인 자극을 주는 커닐링구스를 통해 쉽게 도달할 수 있다고 여성의 성 보고서를 쓴 사람은 누구인가?",
+        "reference": "쉐어 하이트",
+        "response": "여성의 성 보고서를 쓴 사람은 성교육 학자 쉐어 하이트입니다. [출처 1]",
+        "scores": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.2653,
+          "context_precision": 1.0,
+          "context_recall": 1.0
+        }
+      }
+    ],
+    "hybrid": [
+      {
+        "title": "파우스트_서곡",
+        "user_input": "바그너는 괴테의 파우스트를 읽고 무엇을 쓰고자 했는가?",
+        "reference": "교향곡",
+        "response": "바그너는 괴테의 파우스트를 읽고 이를 소재로 해서 하나의 교향곡을 쓰고자 했습니다[출처 1].",
+        "scores": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.3122,
+          "context_precision": 1.0,
+          "context_recall": 1.0
+        }
+      },
+      {
+        "title": "파우스트_서곡",
+        "user_input": "바그너의 작품을 시인의 피로 쓰여졌다고 극찬한 것은 누구인가?",
+        "reference": "한스 폰 뷜로",
+        "response": "바그너의 작품을 “하나하나의 음표가 시인의 피로 쓰여졌다”고 극찬한 것은 한스 폰 뷜로입니다 [출처 1].",
+        "scores": {
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.2753,
+          "context_precision": 1.0,
+          "context_recall": 1.0
+        }
+      },
+      {
+        "title": "파우스트_서곡",
+        "user_input": "서주에는 무엇이 암시되어 있는가?",
+        "reference": "주제, 동기",
+        "response": "서주에는 주요 주제와 동기의 대부분이 암시되어 있으며, 저음 주제가 고뇌와 갈망 동기, 청춘의 사랑 동기를 암시하고 있습니다. 제1바이올린으로 이러한 주제가 더욱 명확하게 나타납니다[출처 1].",
+        "scores": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0657,
+          "context_precision": 0.8333,
+          "context_recall": 1.0
+        }
+      },
+      {
+        "title": "커닐링구스",
+        "user_input": "모든 구강기관으로 여성의 성기를 애무하는 것을 뭐라고 하는가?",
+        "reference": "커닐링구스",
+        "response": "모든 구강기관으로 여성의 성기를 애무하는 것을 '커닐링구스'라고 합니다. [출처 1]",
+        "scores": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.1976,
+          "context_precision": 1.0,
+          "context_recall": 1.0
+        }
+      },
+      {
+        "title": "커닐링구스",
+        "user_input": "오르가슴은 클리토리스에 직접적인 자극을 주는 커닐링구스를 통해 쉽게 도달할 수 있다고 여성의 성 보고서를 쓴 사람은 누구인가?",
+        "reference": "쉐어 하이트",
+        "response": "여성의 성 보고서를 쓴 사람은 성교육 학자 쉐어 하이트입니다. [출처 1]",
+        "scores": {
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.2653,
+          "context_precision": 1.0,
+          "context_recall": 1.0
+        }
+      }
+    ]
+  }
+}
