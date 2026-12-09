@@ -41,3 +41,5 @@ old
 .json
 .gitignore
 runs
+*.sqlite
+*.jsonl
